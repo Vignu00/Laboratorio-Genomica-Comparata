@@ -508,4 +508,8 @@ done < "$AN2name"
 bash download_dataset.sh dataset_new.tsv # Esecuzione script 
 ```
 cd 01_gff
-for gff in *; do agat_sp_keep_longest_isoform.pl --gff "$gff" -o ${gff/.gff/_longest.gff}; done
+conda activate GAAS
+```bash
+for gff in *; do agat_sp_keep_longest_isoform.pl --gff "$gff" -o ${gff/.gff/_longest.gff}; done # Filtrare isoforme mantenendo le più lunghe
+# Estrarre i proteomi
+```

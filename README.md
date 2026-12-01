@@ -464,8 +464,18 @@ TMP= #specify a directory other than the system default temporary directory for 
 ```
 maker -base Anoste_rnd2 # Seconda annotazione
 
-# Fai busco su altri round da Mirko
+# Controllo qualità agat e BUSCO su seconda e terza annotazione (da fare a casa, metti .log su Github)
 
+```bash 
+agat_sp_statistics.pl --gff maker2_annotation.gff -o Anoste_rnd2_model_stats.log # GAAS enviroment
+agat_sq_repeats_analyzer.pl -i maker2_annotation.gff -o Anoste_rnd2_repeats.log
+agat_sp_statistics.pl --gff maker3_annotation.gff -o Anoste_rnd3_model_stats.log 
+agat_sq_repeats_analyzer.pl -i maker3_annotation.gff -o Anoste_rnd3_repeats.log
+conda activate sequence 
+export NUMEXPR_MAX_THREADS=80
+busco -m prot -l $BUSCO/diptera_odb12 -c 15 -o Anoste_rnd2_prot_busco -i maker2_annotation.proteins.fasta
+busco -m prot -l $BUSCO/diptera_odb12 -c 15 -o Anoste_rnd3_prot_busco -i maker3_annotation.proteins.fasta
+```
 # Download dataset comparativo
 
 cd Laboratorio-Genomica-Comparata
@@ -509,7 +519,66 @@ bash download_dataset.sh dataset_new.tsv # Esecuzione script
 ```
 cd 01_gff
 conda activate GAAS
+cd 00_data/03_dataset
+mkdir 02_proteoms
+cd 03_dataset/01_gff
+
 ```bash
 for gff in *; do agat_sp_keep_longest_isoform.pl --gff "$gff" -o ${gff/.gff/_longest.gff}; done # Filtrare isoforme mantenendo le più lunghe
-# Estrarre i proteomi
+for gff in *_longest.gff; do agat_sp_extract_sequences.pl -g "$gff" -f ../00_genome/${gff/_longest.gff/.fna} -t cds -p --cfs --output ../02_proteoms/${gff/_longest.gff/.faa}; done # Estrarre i proteomi
 ```
+cd 04_GenomeAnnotation
+cp /home/PERSONALE/mirko.martini3/Lab_CompGeno/maker_annotations.tar.gz .
+tar -z -xf maker_annotations.tar.gz # Estratto zip e ha creato cartella annotations
+cd annotations
+cp maker2_annotation.proteins.fasta ../../00_data/03_dataset/02_proteoms/Anoste.faa # Copiato proteoma di Mirko di Anoste (del round 2) in 02_proteoms (dove prima abbiamo estratto con agat i proteomi scaricati) e rinominato Anoste.faa
+cd 02_proteoms
+mv Anoste.faa ..
+
+```bash # Rinominare tutti gli header dei file tranne Anoste che abbiamo creato noi
+for geno in *; do sed -E "s/>rna-.[^ ]+ gene=gene-.[^ ]+ name=(.[^ ]+) .+$/>${geno/.faa/}\|\1/" "$geno" > ${geno/.faa/_renamed.faa}; done
+```
+mv ../Anoste.faa .
+awk '/^>/ {printf ">Anoste|protein%d\n", ++count; next} {print}' Anoste.faa > Anoste_renamed.faa # Per fare la stessa cosa con Anoste
+ln -s /home/PERSONALE/mirko.martini3/Lab_CompGeno/00_practice/99_scripts/pseudogene_find_eliminate.sh . Dentro:
+
+```bash # Script per identificare ed eliminare gli pseudogeni
+#!/bin/bash/ 
+
+#list each plausible pseudogene present.
+
+mkdir raw_proteomes
+mv *.faa raw_proteomes/
+
+#make proteome one line
+cd raw_proteomes
+for proteome in *.faa; do
+        awk '{if(NR==1) {print $0} else {if($0 ~ /^>/) {print "\n"$0} else {printf $0}}}' "$proteome" > ../${proteome/.faa}".faa"
+done
+cd ..
+
+#Extract all pseudogene names
+mkdir 00_pseudogene_name
+
+for proteome in *.faa; do
+        species=$(basename -s .faa "$proteome")
+        grep -B1 '*' "$proteome" | grep ">" >> 00_pseudogene_name/"$species"_pseudogenes_name.txt
+done
+
+#removes sequences identified as pseudogenes
+
+for pseudo_file in 00_pseudogene_name/*_pseudogenes_name.txt; do
+        species=$(basename -s _pseudogenes_name.txt "$pseudo_file")
+        while IFS=$'\t' read -r header; do
+                sed -E -i "/${header}/{N;d;}" "$species".faa # N option loads the next line found after the pattern and put it into p>
+        done < "$pseudo_file"
+done
+
+mv 00_pseudogene_name ../00_genome
+```
+
+for i in *_renamed.faa; do mv $i ${i/_renamed/}; done # Rinominare tutti i file e sovrascriverli con quelli originali che non ci servono più
+bash pseudogene_find_eliminate.sh # Eseguire script
+
+
+

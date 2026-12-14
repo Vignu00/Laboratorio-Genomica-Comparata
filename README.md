@@ -543,9 +543,9 @@ awk '/^>/ {printf ">Anoste|protein%d\n", ++count; next} {print}' Anoste.faa > An
 ln -s /home/PERSONALE/mirko.martini3/Lab_CompGeno/00_practice/99_scripts/pseudogene_find_eliminate.sh . Dentro:
 
 ```bash # Script per identificare ed eliminare gli pseudogeni
-#!/bin/bash/ 
+#!/bin/bash/
 
-#list each plausible pseudogene present.
+# list each plausible pseudogene present.
 
 mkdir raw_proteomes
 mv *.faa raw_proteomes/
@@ -570,7 +570,7 @@ done
 for pseudo_file in 00_pseudogene_name/*_pseudogenes_name.txt; do
         species=$(basename -s _pseudogenes_name.txt "$pseudo_file")
         while IFS=$'\t' read -r header; do
-                sed -E -i "/${header}/{N;d;}" "$species".faa # N option loads the next line found after the pattern and put it into p>
+                sed -i "/${header}/{N;d;}" "$species".faa # N option loads the next line found after the pattern and put it into pattern space too; d delete the pattern space
         done < "$pseudo_file"
 done
 
@@ -578,7 +578,19 @@ mv 00_pseudogene_name ../00_genome
 ```
 
 for i in *_renamed.faa; do mv $i ${i/_renamed/}; done # Rinominare tutti i file e sovrascriverli con quelli originali che non ci servono più
-bash pseudogene_find_eliminate.sh # Eseguire script
 
+```bash
+bash pseudogene_find_eliminate.sh # Eseguire script
+```
+rm -r raw_proteomes/ # Se andato a buon fine (file .faa pieni)
+rm pseudogene_find_eliminate.sh
+~/Laboratorio-Genomica-Comparata
+mkdir 05_OG.Inference_Phylogenomic
+cd 05_OG.Inference_Phylogenomic/
+conda activate orthofinder
+
+```bash
+orthofinder -f ../00_data/03_dataset/02_proteoms -t 10 -a 10 -o ./00_orthofinder # Ricerca ortologhi confrontando i proteomi scelti presenti nella cartella 02_proteoms
+```
 
 

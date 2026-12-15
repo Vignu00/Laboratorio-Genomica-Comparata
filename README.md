@@ -584,6 +584,9 @@ bash pseudogene_find_eliminate.sh # Eseguire script
 ```
 rm -r raw_proteomes/ # Se andato a buon fine (file .faa pieni)
 rm pseudogene_find_eliminate.sh
+
+# Ricerca ortogruppi
+
 ~/Laboratorio-Genomica-Comparata
 mkdir 05_OG.Inference_Phylogenomic
 cd 05_OG.Inference_Phylogenomic/
@@ -592,5 +595,38 @@ conda activate orthofinder
 ```bash
 orthofinder -f ../00_data/03_dataset/02_proteoms -t 10 -a 10 -o ./00_orthofinder # Ricerca ortologhi confrontando i proteomi scelti presenti nella cartella 02_proteoms
 ```
+# Paralog filtering
 
+mkdir 01_DISCO
+cd 00_orthofinder/Results_Dec14/Resolved_Gene_Trees/
+# VEDI!!!!
+```bash # Paralogs pruning-remove in-paralogs before rooting/scoring tree
+while IFS=' ' read -r OG tree; do python3 /home/PERSONALE/mirko.martini3/Lab_CompGeno/00_practice/99_scripts/disco.py -i <(echo "$tree") -o ../../../01_DISCO/${OG/:/}.nwk -d "|" -m 4 --remove_in_paralogs --keep-labels --verbose >> ../../../01_DISCO/disco.log; done < <(sed -E 's/[A-Z][a-z]{5}_//g; s/\)n[0-9]*+/\)/g' Resolved_Gene_Trees.txt)
+```
+cd 01_DISCO 
+find . -size 0 -delete # Cancella file .nwk vuoti perchè DISCO non riesce a mantenere tutti gli ortogruppi
+cd 05_OG.Inference_Phylogenomic
+ln -s /home/PERSONALE/mirko.martini3/Lab_CompGeno/00_practice/99_scripts/split_disco_output.sh .
+cd 01_DISCO 
+# VEDI!!!!
+```bash # Splittare i sotto-alberi dato che un file ne può contenere di più
+bash ../split_disco_output.sh ../00_orthofinder/Results_Dec14/Orthogroup_Sequences/
+```
+cd ..
+mv disco_OG 02_disco_OG
+
+# Allineare e trimming degli ortologhi
+
+05_OG.Inference_Phylogenomic
+mkdir 05_tree
+cd 05_tree/
+mkdir 00_species
+cd 00_species/
+mkdir 00_orthogroups
+cd 00_orthogroups/
+ls ../../../00_orthofinder/Results_Dec14/Single_Copy_Orthologue_Sequences/*.fa | shuf -n200 > OG_for_speciestree.txt # Comando per selezionare casualmente 200 ortogruppi single copy e scrive solo i nomi in un file
+sed -i 's|../../../00_orthofinder/Results_Dec14/Single_Copy_Orthologue_Sequences/||; s/.fa//' OG_for_speciestree.txt # Comando per cancellare la stringa davanti
+mkdir 00_alignments
+conda activate sequence
+for OG in $(cat OG_for_speciestree.txt); do mafft --auto --anysymbol ../../../02_disco_OG/"$OG"_00.faa > 00_alignments/"$OG"_aligned.faa; done
 

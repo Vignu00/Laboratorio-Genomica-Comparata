@@ -628,5 +628,29 @@ ls ../../../00_orthofinder/Results_Dec14/Single_Copy_Orthologue_Sequences/*.fa |
 sed -i 's|../../../00_orthofinder/Results_Dec14/Single_Copy_Orthologue_Sequences/||; s/.fa//' OG_for_speciestree.txt # Comando per cancellare la stringa davanti
 mkdir 00_alignments
 conda activate sequence
+
+```bash # Single-gene alignments 
 for OG in $(cat OG_for_speciestree.txt); do mafft --auto --anysymbol ../../../02_disco_OG/"$OG"_00.faa > 00_alignments/"$OG"_aligned.faa; done
+```
+mkdir 01_trimmed
+conda deactivate #Uscire da tutti gli enviroment (bmge non si trova in nessun enviroment)
+cd 00_alignments
+
+```bash # Trimming
+for aln in *; do bmge -i "$aln" -t AA -m BLOSUM62 -e 0.5 -g 0.4 -of ../01_trimmed/${aln/_aligned.faa/_trimmed.faa}; done
+```
+
+# Albero filogenetico
+
+cd 00_species
+conda activate tree
+
+```bash
+iqtree -m TESTNEW -b 100 -s 00_orthogroups/01_trimmed --prefix species_tree -nt 10 -msub nuclear
+```
+
+cut -f1,2,3,4,5,6,7 Orthogroups.GeneCount.tsv | sed -E 's/^/NONE\t/' > ../../../family_count.tsv Comando per rendere leggibile la tabella Orthogroups.GeneCount.tsv da cafe
+cd Laboratorio-Genomica-Comparata
+mkdir 07_GeneFamilies_Evolution
+mv 05_OG.Inference_Phylogenomic/family_count.tsv 07_GeneFamilies_Evolution/
 

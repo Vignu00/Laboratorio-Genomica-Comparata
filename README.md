@@ -648,9 +648,16 @@ conda activate tree
 ```bash
 iqtree -m TESTNEW -b 100 -s 00_orthogroups/01_trimmed --prefix species_tree -nt 10 -msub nuclear
 ```
+cd /Laboratorio-Genomica-Comparata/05_OG.Inference_Phylogenomic/05_tree/00_species/00_orthogroups/01_trimmed
+for i in $(ls | shuf -n100); do rm $i; done # Rimuovere casualmente 100 ortogruppi trimmati
+iqtree -m TESTNEW -b 100 -s 00_orthogroups/01_trimmed --prefix species_tree -nt 10 -mset LG -redo # Rifare analisi perchè durava troppo, accorciare i tempi prendendo meno ortogruppi e selezionare modello di sostituzione
 
-cut -f1,2,3,4,5,6,7 Orthogroups.GeneCount.tsv | sed -E 's/^/NONE\t/' > ../../../family_count.tsv Comando per rendere leggibile la tabella Orthogroups.GeneCount.tsv da cafe
+
+cut -f1,2,3,4,5,6,7 Orthogroups.GeneCount.tsv | sed -E 's/^/NONE\t/' > ../../../family_count.tsv # Comando per rendere leggibile la tabella Orthogroups.GeneCount.tsv da cafe
 cd Laboratorio-Genomica-Comparata
 mkdir 07_GeneFamilies_Evolution
 mv 05_OG.Inference_Phylogenomic/family_count.tsv 07_GeneFamilies_Evolution/
 
+nano Calibrazione_nodi.txt # Dentro inserire dati della calibrazione dei nodi ottenuti dal sito timetree.org, allegando il file species.txt (lista specie dataset_new.tsv con anche Anoste):
+Anogam,Anoste	-43.5
+Culqui,Aedaeg	-108.2

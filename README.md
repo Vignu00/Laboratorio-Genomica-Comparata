@@ -661,3 +661,7 @@ mv 05_OG.Inference_Phylogenomic/family_count.tsv 07_GeneFamilies_Evolution/
 nano Calibrazione_nodi.txt # Dentro inserire dati della calibrazione dei nodi ottenuti dal sito timetree.org, allegando il file species.txt (lista specie dataset_new.tsv con anche Anoste):
 Anogam,Anoste	-43.5
 Culqui,Aedaeg	-108.2
+
+/Laboratorio-Genomica-Comparata/05_OG.Inference_Phylogenomic/02_disco_OG
+ln -s /home/PERSONALE/mirko.martini3/Lab_CompGeno/00_practice/99_scripts/longest_protein_OG.sh .
+bash longest_protein_OG.sh

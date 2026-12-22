@@ -1,0 +1,6 @@
+Anopheles gambiae
+Aedes aegypti
+Culex quinquefasciatus
+Toxorhynchites rutilus septentrionalis
+Sabethes cyaneus
+Anopheles stephensi
